@@ -284,11 +284,35 @@ input[type=date].fld{font-size:13px}
 .lr .c-sub{font-weight:600;font-size:13px}
 .lr .c-brand{color:var(--muted);font-size:13px}
 .lr .num{padding-left:2px;padding-right:4px}
-@media (min-width:600px){.lhead,.lr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 110px 110px 60px}}
+
 .lhead,.lr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 64px 64px 50px;gap:0;align-items:center}
 .lhead,.bhead{font-size:12px;color:var(--lbl);padding:0 0 8px;border-bottom:1px solid var(--line)}
 .lhead span,.bhead span{padding:0 6px;white-space:nowrap}
 .lr,.br{border-bottom:1px solid var(--line)}
+
+/* ledger rows: two-line layout */
+.lhead{display:flex;justify-content:space-between;padding:0 6px 8px}
+.lhead span{padding:0}
+.lr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px;padding:6px 0}
+.lm{min-width:0}
+.l1{display:grid;grid-template-columns:minmax(0,1fr) 118px;align-items:center}
+.l2{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.lr .c-sub{font-size:15px;font-weight:700;padding:6px 6px 1px}
+.lr .c-conf{font-size:15px;font-weight:700;padding:6px 6px 1px;text-align:right}
+.lr .c-brand{font-size:12.5px;color:var(--muted);padding:1px 6px 6px}
+.lr .c-brand::placeholder{color:color-mix(in srgb,var(--lbl) 55%,transparent)}
+.lr .c-paid{padding:1px 6px 6px;font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.lr .c-paid::before{content:"已付 ";font-weight:400;color:var(--lbl)}
+.lw.done:not(:focus-within) .lr{opacity:1}
+.lw.done:not(:focus-within) .c-sub,.lw.done:not(:focus-within) .c-conf,.lw.done:not(:focus-within) .c-paid{color:color-mix(in srgb,var(--ink) 58%,var(--bg))}
+.lw.done:not(:focus-within) .c-brand{color:color-mix(in srgb,var(--ink) 45%,var(--bg))}
+.act{gap:6px;padding-left:2px}
+.tg{width:30px;height:30px;background:color-mix(in srgb,var(--r2) 10%,transparent)}
+.rm{width:26px;height:26px}
+.gh{padding:20px 6px 6px;font-size:14px}
+.gh .gb{font-size:13px}
+.lw .pp{margin:0 0 10px}
+@media (min-width:600px){.l1{grid-template-columns:minmax(0,1fr) 140px}}
 .fld{width:100%;min-width:0;padding:11px 6px;border:0;border-radius:8px;background:transparent;font-size:14px;color:var(--ink);-webkit-appearance:none;appearance:none}
 .fld:focus{background:var(--field);outline:1.5px solid var(--r2);outline-offset:-1.5px}
 .fld::placeholder{color:var(--lbl)}
@@ -1046,11 +1070,11 @@ function ppHtml(t){
 }
 function txRow(t){
   const open=openSet.has(t.id),p=paidOf(t);
-  return '<div class="lw'+(t.st==="done"?" done":"")+'" data-id="'+t.id+'"><div class="lr">'+
-   '<input class="fld c-sub" type="text" value="'+esc(t.sub)+'" placeholder="明细" aria-label="明细">'+
-   '<input class="fld c-brand" type="text" value="'+esc(t.brand)+'" placeholder="品牌 型号" aria-label="品牌型号">'+
-   '<input class="fld c-conf num" type="text" inputmode="decimal" autocomplete="off" value="'+nfmt(t.conf)+'" placeholder="0" aria-label="已定金额">'+
-   '<span class="c-paid" aria-label="已付金额">'+dash(p)+'</span>'+
+  return '<div class="lw'+(t.st==="done"?" done":"")+'" data-id="'+t.id+'"><div class="lr"><div class="lm">'+
+   '<div class="l1"><input class="fld c-sub" type="text" value="'+esc(t.sub)+'" placeholder="明细" aria-label="明细">'+
+   '<input class="fld c-conf num" type="text" inputmode="decimal" autocomplete="off" value="'+nfmt(t.conf)+'" placeholder="0" aria-label="已定金额"></div>'+
+   '<div class="l2"><input class="fld c-brand" type="text" value="'+esc(t.brand)+'" placeholder="品牌 型号" aria-label="品牌型号">'+
+   '<span class="c-paid" aria-label="已付金额">'+dash(p)+'</span></div></div>'+
    '<div class="act"><button class="tg" type="button" data-act="tog" aria-expanded="'+open+'" aria-label="付款记录"><span class="ch">'+(open?"▾":"▸")+'</span><i class="bdg"'+(fileCount(t)?'':' hidden')+'>'+fileCount(t)+'</i></button><button class="rm" type="button" data-act="delTx" aria-label="删除这一项" title="删除这一项">－</button></div></div>'+(open?ppHtml(t):"")+'</div>';
 }
 function refreshRow(lw,t){
@@ -1095,7 +1119,7 @@ function viewLedger(){
   return '<div class="bar"><div class="ic">'+SVG.home+'</div><h1>筑造一个家</h1></div>'+
    '<div class="sheet"><div class="sec-h"><div><h2>家的账本</h2><div class="sub" id="t-n">共 '+K.n+' 笔，改动自动保存</div></div><span class="sync" id="sync">'+syncText+'</span></div>'+
          '<div class="fbar"><label for="flt">显示</label><select id="flt" class="fsel"><option value="">全部项目</option>'+S.cats.map(c=>'<option value="'+c.id+'"'+(c.id===flt?" selected":"")+'>'+esc(c.name||"（未命名）")+'</option>').join("")+'</select></div>'+
-   '<div class="tw" id="tw1"><div class="tb"><div class="lhead"><span>明细</span><span>品牌型号</span><span class="r">已定金额</span><span class="r">已付金额</span><span></span></div>'+
+   '<div class="tw" id="tw1"><div class="tb"><div class="lhead"><span>明细 · 品牌型号</span><span class="r">已定金额 · 已付金额</span></div>'+
    '<div id="txrows">'+(rows||'<div class="empty">还没有记录</div>')+'</div></div></div>'+
    (flt?'<button class="addbtn" type="button" data-act="addTx">＋ 新增一行</button>':'')+backupHtml()+'</div>';
 }
