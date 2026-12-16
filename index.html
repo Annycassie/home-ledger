@@ -335,6 +335,7 @@ select.fld{cursor:pointer}
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:4px;padding:5px;border-radius:999px;background:var(--solid);border:1px solid var(--hair);box-shadow:0 10px 28px -10px rgba(30,150,175,.35),0 2px 6px rgba(30,150,175,.08)}
 .nav button{white-space:nowrap;display:flex;align-items:center;gap:6px;border:0;background:none;padding:10px 20px;border-radius:999px;color:var(--lbl);font-weight:500}
 .nav button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav:empty{display:none}
 .nav.split{background:none;border:0;box-shadow:none;padding:0;gap:10px;align-items:center}
 .nav .grp,.nav .solo{background:var(--solid);border:1px solid var(--hair);border-radius:999px;box-shadow:0 10px 28px -10px rgba(30,150,175,.35),0 2px 6px rgba(30,150,175,.08)}
 .nav .grp{display:flex;gap:4px;padding:5px}
@@ -1365,8 +1366,7 @@ function renderNav(){
   const full=p&&p.kind==="full";
   $("#nav").className="nav"+(full?" split":"");
   if(full)h='<div class="grp"><button type="button" data-tab="home"'+(tab==="home"?cur:"")+'>'+SVG.grid+'概览</button><button type="button" data-tab="ledger"'+(tab==="ledger"?cur:"")+'>'+SVG.edit+'记账</button></div><button type="button" class="solo" data-tab="book" aria-label="回到主页">'+SVG.book+'主页</button>';
-  else{const on=M==="p"?"proj":M;
-    h='<button type="button" data-tab="book"'+(on==="book"?cur:"")+'>'+SVG.book+'账本</button><button type="button" class="fab" data-tab="add" aria-label="记一笔">'+SVG.plus+'</button>';}
+  else h="";
   $("#nav").innerHTML=h;
 }
 function countUp(){
@@ -1532,7 +1532,7 @@ function viewBook(){
    '<div class="kpis"><div class="kd"><span><u class="kdt" style="background:#0f9aa6"></u>日常</span><b'+(dOv?' class="ovr"':"")+' id="d-sp">¥'+yuan(dSp)+'</b><div class="bgs">vs <input id="dbud" class="num" type="text" inputmode="decimal" autocomplete="off" value="'+nfmt(dB)+'" aria-label="每月日常预算"></div></div><div><span><u class="kdt" style="background:#5b7fc7"></u>项目</span><b>¥'+yuan(pSp)+'</b></div><div><span><u class="kdt" style="background:#2fb287"></u>收入</span><b class="inc">¥'+yuan(T.inn)+'</b></div><div><span><u class="kdt" style="background:#8fa4a8"></u>结余</span><b>'+sgn(T.bal)+'</b></div></div></div>'+
    '<div class="sheet"><div class="sec-h"><div><h2>项目费用</h2><div class="sub">'+(prRows?"点击进入项目":"这个月没有项目费用")+'</div></div><button type="button" class="mini pri" data-act="newp">＋ 新建</button></div>'+npHtml()+
    (prRows?'<div>'+prRows+'</div>':"")+idleHtml+'</div>'+
-   '<div class="sheet"><div class="sec-h"><h2>日常记录</h2><div class="sub">共 '+sp.length+' 笔</div></div>'+(dl||'<div class="empty">'+(prRows?"这个月还没有日常记录":"这个月还没有记录")+'<br>点下方 ＋ 记一笔</div>')+'</div>'+
+   '<div class="sheet"><div class="sec-h"><div><h2>日常记录</h2><div class="sub">共 '+sp.length+' 笔</div></div><button type="button" class="mini pri" data-tab="add">＋ 记一笔</button></div>'+(dl||'<div class="empty">'+(prRows?"这个月还没有日常记录":"这个月还没有记录")+'<br>点右上角 ＋ 记一笔</div>')+'</div>'+
    statsParts()+yearHtml()+'<div class="sheet">'+backupHtml()+'<div class="sync" id="sync" style="margin-top:10px">'+syncText+'</div></div><footer>金额单位为元</footer>';
 }
 function yearHtml(){
