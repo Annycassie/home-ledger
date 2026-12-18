@@ -420,6 +420,17 @@ select.fld{cursor:pointer}
 .sheet .dg>div:not(.dh) .row:first-of-type{padding-top:9px}
 .sheet .dh+div .row+.row{border-top:0}
 .ptag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--violet-soft);color:var(--r2);font-size:11px;font-weight:600;vertical-align:1px}
+.ptag.tg0{background:rgba(31,170,190,.16);color:#0f7f90}.ptag.tg1{background:rgba(244,177,60,.22);color:#9a6200}.ptag.tg2{background:rgba(124,92,230,.16);color:#5a3fc4}
+.tagbar{display:flex;align-items:center;gap:8px;margin:0 2px 12px;padding:0 4px}.tagbar>span{font-size:12.5px;color:var(--lbl);margin-right:2px}.tagbar.np{margin:12px 0 0;padding:0}
+.pjf{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}.pjf .tgc{padding:4px 11px;font-size:12.5px}.pjf .tgc em{font-style:normal;opacity:.55;margin-left:4px;font-weight:500}
+.tgc[aria-pressed="true"]:not(.tg0):not(.tg1):not(.tg2){background:var(--ink,#1b3a44);color:#fff;border-color:transparent}
+.tgc.fin{margin-left:auto}.tgc.fin[aria-pressed="true"]{background:rgba(120,130,140,.2);color:var(--muted);border-color:transparent}
+.pjq{width:100%;box-sizing:border-box;margin:0 0 10px;padding:9px 12px;border:1px solid var(--hair);border-radius:12px;background:transparent;font-size:14px;color:inherit}
+.pg>.dh{display:flex;justify-content:space-between;align-items:center}.pg>.dh em{font-style:normal;margin-left:8px;opacity:.55;font-size:12px}.pg .gt{font-weight:600;font-size:14px}
+.pg.open>.dh .chv{transform:rotate(90deg)}
+.row.pj.fin{opacity:.7}
+.tgc{border:1px solid var(--hair);background:transparent;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:600;color:var(--muted)}
+.tgc[aria-pressed="true"].tg0{background:rgba(31,170,190,.16);color:#0f7f90;border-color:transparent}.tgc[aria-pressed="true"].tg1{background:rgba(244,177,60,.24);color:#9a6200;border-color:transparent}.tgc[aria-pressed="true"].tg2{background:rgba(124,92,230,.16);color:#5a3fc4;border-color:transparent}
 .ptag.k{background:var(--track);color:var(--muted)}
 .srow{padding:9px 0}
 .srow[data-act]{cursor:pointer}
@@ -1395,7 +1406,7 @@ const SUBS={"餐饮":["正餐","零食"],"交通":["加油","打车","租车"]};
 const TRIP_CATS=["机票","住宿","交通","餐饮","门票","购物","签证保险","其他"];
 const WHO=["我","开心","大脸猫","父母","其他"];
 const OUTC=["餐饮","交通","购物","日用","医疗","娱乐","学习","人情","其他"],INC=["工资","奖金","理财","其他"];
-let bkOpen=false,idleOpen=false,yrOpen=false,YR=null;const subOpen=new Set();const dayOpen=new Set();let olderOpen=false,incOpen=false,compSel="out";
+let PF="",PQ="",doneOpen=false;const grpClosed=new Set();let bkOpen=false,idleOpen=false,yrOpen=false,YR=null;const subOpen=new Set();const dayOpen=new Set();let olderOpen=false,incOpen=false,compSel="out";
 function isRecent(d){const t=new Date(today()+'T00:00:00'),x=new Date(d+'T00:00:00');return (t-x)/864e5<3&&(t-x)>=-864e5*0}
 const lastQ={out:"",in:""};
 function blankFull(init){const o={init:+init||0,cats:[],txns:[]};for(let i=1;i<=60;i++)o["m"+i]=1;return o}
@@ -1408,6 +1419,7 @@ function normRoot(o){
     o.spends.forEach(x=>{if(x.cat==="购物"&&["我","开心","大脸猫"].includes(x.sub)){x.who=x.sub;x.sub=""}});
     if(!o.spends.some(x=>x.type==="out"&&x.cat==="住房"))o.cats.out=o.cats.out.filter(c=>c!=="住房");
     o.projects.forEach(function(p){
+      if(typeof p.tag!=="string")p.tag=p.id==="reno"?"家":((p.data&&p.data.tpl==="trip")?"旅行":"");
       if(p.kind==="full"){if(!valid(p.data))p.data=blankFull(0);p.data=migrate(p.data)}
       else{p.kind="simple";p.data=p.data||{};if(!Array.isArray(p.data.pays))p.data.pays=[];p.data.total=+p.data.total||0}
     });
@@ -1479,7 +1491,7 @@ SVG.stat='<svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>';
 SVG.proj='<svg viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2H10l2 2.5h6.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>';
 SVG.plus='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 function topbar(t){return '<div class="bar"><div class="ic">'+SVG.home+'</div><h1>'+(t||"我的账本")+'</h1></div>'}
-function hdrP(){const p=curP();return '<div class="bar"><button class="ic bk0" type="button" data-act="back" aria-label="返回项目列表">'+SVG.back+'</button><h1>'+esc(p?p.name:"")+'</h1></div>'}
+function hdrP(){const p=curP();return '<div class="bar"><button class="ic bk0" type="button" data-act="back" aria-label="返回账本">'+SVG.back+'</button><h1>'+esc(p?p.name:"")+ptagHtml(p)+'</h1></div>'+tagBar(p)}
 function mhead(){return '<div class="mon"><button type="button" data-act="mshift" data-d="-1" aria-label="上个月">'+SVG.chevL+'</button><span>'+monLabel(MON)+'</span><button type="button" data-act="mshift" data-d="1" aria-label="下个月">'+SVG.chev+'</button></div>'}
 const WK=["日","一","二","三","四","五","六"];
 function dayLabel(d){const t=new Date(d+"T00:00:00");return isNaN(t)?d:(t.getMonth()+1)+"月"+t.getDate()+"日 · 周"+WK[t.getDay()]}
@@ -1503,19 +1515,54 @@ const CDEF='<path d="M3.5 12V4.5H11L20.5 14 13 21.5zM7.5 8.5h.01"/>';
 const csvg=n=>'<svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(CIC[n]||CDEF)+'</svg>';
 const cico=n=>'<div class="ico '+tone(n)+'">'+csvg(n)+'</div>';
 const tagP='<span class="ptag">项目</span>';
+const PTAGS=["家","旅行","教育"];
+const ptagHtml=p=>p&&p.tag?'<span class="ptag tg'+PTAGS.indexOf(p.tag)+'">'+esc(p.tag)+'</span>':"";
+function tagBar(p){
+  if(!p)return "";
+  return '<div class="tagbar"><span>标签</span>'+PTAGS.map(t=>'<button type="button" class="tgc tg'+PTAGS.indexOf(t)+'" data-act="ptag" data-t="'+t+'" aria-pressed="'+(p.tag===t)+'">'+t+'</button>').join("")+'<button type="button" class="tgc fin" data-act="pdone" aria-pressed="'+(!!p.done)+'">'+(p.done?"已结束":"标记结束")+'</button></div>';
+}
 
 /* ---------- pages: book / stats / projects ---------- */
 function budText(sp,b){if(!(b>0))return '未设预算';return sp>b+0.005?'超出 ¥'+yuan(sp-b):'剩余 ¥'+yuan(b-sp)}
+function pjVis(p){if(PF){if(PF==="未标签"?!!p.tag:p.tag!==PF)return false}if(PQ&&String(p.name||"").toLowerCase().indexOf(PQ.toLowerCase())<0)return false;return true}
+function pjFilterHtml(){
+  const ps=ROOT.projects;if(ps.length<2)return "";
+  const cnt=t=>t===""?ps.length:t==="未标签"?ps.filter(p=>!p.tag).length:ps.filter(p=>p.tag===t).length;
+  const opts=[""].concat(PTAGS).concat(ps.some(p=>!p.tag)&&ps.some(p=>p.tag)?["未标签"]:[]);
+  const chips=opts.map(t=>{const i=PTAGS.indexOf(t);return '<button type="button" class="tgc'+(i>=0?' tg'+i:'')+'" data-act="pf" data-t="'+t+'" aria-pressed="'+(PF===t)+'">'+(t||"全部")+'<em>'+cnt(t)+'</em></button>'}).join("");
+  const sr=ps.length>=8?'<input id="pjq" class="pjq" type="search" placeholder="搜索项目名称" value="'+esc(PQ)+'" autocomplete="off">':"";
+  return '<div class="pjf">'+chips+'</div>'+sr;
+}
+function pjRow(x,p,done){
+  const bu=projBud(p),pd=projPaid(p),pcn=bu>0?Math.min(100,Math.max(0,pd/bu*100)):0,ovp=bu>0&&pd>bu+0.5;
+  return '<div class="row pj clk'+(done?' fin':'')+'" data-act="openp" data-pid="'+esc(p.id)+'">'+icon(p.name)+'<div class="m"><div class="t">'+esc(p.name)+ptagHtml(p)+'</div><div class="s">累计 ¥'+yuan(pd)+(bu>0?' / ¥'+yuan(bu):"")+(x&&x.fam?' · 家人付 ¥'+yuan(x.fam)+'，不计入':"")+'</div>'+(bu>0&&!done?'<div class="hb pjb"><i class="'+(ovp?"ov":"")+'" style="width:'+pcn.toFixed(1)+'%"></i></div>':"")+'</div>'+(x&&x.amt?'<div class="a">'+sgn(x.amt)+'<small>本月</small></div>':'')+'</div>';
+}
+function pjFold(key,open,label,n,body){return '<div class="dg old'+(open?" open":"")+'"><div class="dh clk" data-act="'+key+'" role="button" aria-expanded="'+open+'"><span><i class="chv">'+SVG.chev+'</i>'+label+'<em>'+n+' 个</em></span></div>'+(open?'<div>'+body+'</div>':"")+'</div>'}
+function pjListHtml(pr){
+  const m={};pr.forEach(x=>{m[x.p.id]=x});
+  const live=ROOT.projects.filter(p=>!p.done&&pjVis(p));
+  const act=live.filter(p=>m[p.id]),idle=live.filter(p=>!m[p.id]);
+  const fin=ROOT.projects.filter(p=>p.done&&pjVis(p));
+  let h="";
+  if(!ROOT.projects.length)return '<div class="sub" style="padding:8px 2px">还没有项目</div>';
+  if(!live.length&&!fin.length)return '<div class="sub" style="padding:10px 2px">没有符合的项目</div>';
+  if(PF===""&&!PQ&&ROOT.projects.length>=8){
+    PTAGS.concat(["未标签"]).forEach(function(t){
+      const g=act.filter(p=>t==="未标签"?!p.tag:p.tag===t);if(!g.length)return;
+      const tot=g.reduce((a,p)=>a+(m[p.id].amt||0),0),open=!grpClosed.has(t),i=PTAGS.indexOf(t);
+      h+='<div class="pg'+(open?" open":"")+'"><div class="dh clk" data-act="tggrp" data-t="'+t+'" role="button" aria-expanded="'+open+'"><span><i class="chv">'+SVG.chev+'</i>'+(i>=0?'<b class="ptag tg'+i+'">'+t+'</b>':'未标签')+'<em>'+g.length+' 个项目</em></span><b class="gt">'+sgn(tot)+'</b></div>'+(open?'<div>'+g.map(p=>pjRow(m[p.id],p)).join("")+'</div>':"")+'</div>';
+    });
+  } else {
+    h+=act.map(p=>pjRow(m[p.id],p)).join("");
+  }
+  if(idle.length)h+=pjFold("tgidle",idleOpen||!!PQ,"本月无费用的项目",idle.length,idle.map(p=>pjRow(null,p)).join(""));
+  if(fin.length)h+=pjFold("tgdone",doneOpen||!!PQ,"已结束的项目",fin.length,fin.map(p=>pjRow(m[p.id],p,true)).join(""));
+  return h;
+}
 function viewBook(){
   const T=monthTot(MON),pr=monthProj(MON);
   const sp=monthSpends(MON).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||String(b.id).localeCompare(String(a.id)));
-  const prRows=pr.map(function(x){
-    const bu=projBud(x.p),pd=projPaid(x.p),pcn=bu>0?Math.min(100,Math.max(0,pd/bu*100)):0,ovp=bu>0&&pd>bu+0.5;
-    return '<div class="row pj clk" data-act="openp" data-pid="'+esc(x.p.id)+'">'+icon(x.p.name)+'<div class="m"><div class="t">'+esc(x.p.name)+'</div><div class="s">累计 ¥'+yuan(pd)+(bu>0?' / ¥'+yuan(bu):"")+(x.fam?' · 家人付 ¥'+yuan(x.fam)+'，不计入':"")+'</div>'+(bu>0?'<div class="hb pjb"><i class="'+(ovp?"ov":"")+'" style="width:'+pcn.toFixed(1)+'%"></i></div>':"")+'</div><div class="a">'+sgn(x.amt)+'<small>本月</small></div></div>';
-  }).join("");
-  const act=new Set(pr.map(x=>x.p.id)),idle=ROOT.projects.filter(p=>!act.has(p.id));
-  const idleRow=p=>{const bu=projBud(p),pd=projPaid(p);return '<div class="row pj clk" data-act="openp" data-pid="'+esc(p.id)+'">'+icon(p.name)+'<div class="m"><div class="t">'+esc(p.name)+(p.kind==="full"?'<span class="ptag k">装修式</span>':p.data.tpl==="trip"?'<span class="ptag k">旅行</span>':"")+'</div><div class="s">累计 ¥'+int(pd)+(bu>0?' / ¥'+int(bu):"")+'</div></div></div>'};
-  const idleHtml=idle.length?'<div class="dg old'+(idleOpen?" open":"")+'"><div class="dh clk" data-act="tgidle" role="button" aria-expanded="'+idleOpen+'"><span><i class="chv">'+SVG.chev+'</i>本月无费用的项目<em>'+idle.length+' 个</em></span></div>'+(idleOpen?'<div>'+idle.map(idleRow).join("")+'</div>':"")+'</div>':"";
+  const pjList=pjListHtml(pr);
   const days={};sp.forEach(s=>{(days[s.date]=days[s.date]||[]).push(s)});
   const dayHtml=function(d){
     const o=sum(days[d].filter(s=>s.type==="out"),s=>+s.amt||0),i=sum(days[d].filter(s=>s.type==="in"),s=>+s.amt||0);
@@ -1530,9 +1577,8 @@ function viewBook(){
   return topbar()+
    '<div class="bal">'+mhead()+'<div class="bigo"><span>本月支出</span><b>¥'+yuan(T.out)+'</b></div>'+
    '<div class="kpis"><div class="kd"><span><u class="kdt" style="background:#0f9aa6"></u>日常</span><b'+(dOv?' class="ovr"':"")+' id="d-sp">¥'+yuan(dSp)+'</b><div class="bgs">vs <input id="dbud" class="num" type="text" inputmode="decimal" autocomplete="off" value="'+nfmt(dB)+'" aria-label="每月日常预算"></div></div><div><span><u class="kdt" style="background:#5b7fc7"></u>项目</span><b>¥'+yuan(pSp)+'</b></div><div><span><u class="kdt" style="background:#2fb287"></u>收入</span><b class="inc">¥'+yuan(T.inn)+'</b></div><div><span><u class="kdt" style="background:#8fa4a8"></u>结余</span><b>'+sgn(T.bal)+'</b></div></div></div>'+
-   '<div class="sheet"><div class="sec-h"><div><h2>项目费用</h2><div class="sub">'+(prRows?"点击进入项目":"这个月没有项目费用")+'</div></div><button type="button" class="mini pri" data-act="newp">＋ 新建</button></div>'+npHtml()+
-   (prRows?'<div>'+prRows+'</div>':"")+idleHtml+'</div>'+
-   '<div class="sheet"><div class="sec-h"><div><h2>日常记录</h2><div class="sub">共 '+sp.length+' 笔</div></div><button type="button" class="mini pri" data-tab="add">＋ 记一笔</button></div>'+(dl||'<div class="empty">'+(prRows?"这个月还没有日常记录":"这个月还没有记录")+'<br>点右上角 ＋ 记一笔</div>')+'</div>'+
+   '<div class="sheet"><div class="sec-h"><div><h2>项目费用</h2><div class="sub">'+(pr.length?"点击进入项目":"这个月没有项目费用")+'</div></div><button type="button" class="mini pri" data-act="newp">＋ 新建</button></div>'+npHtml()+pjFilterHtml()+'<div id="pjlist">'+pjList+'</div></div>'+
+   '<div class="sheet"><div class="sec-h"><div><h2>日常记录</h2><div class="sub">共 '+sp.length+' 笔</div></div><button type="button" class="mini pri" data-tab="add">＋ 记一笔</button></div>'+(dl||'<div class="empty">'+(pr.length?"这个月还没有日常记录":"这个月还没有记录")+'<br>点右上角 ＋ 记一笔</div>')+'</div>'+
    statsParts()+yearHtml()+'<div class="sheet">'+backupHtml()+'<div class="sync" id="sync" style="margin-top:10px">'+syncText+'</div></div><footer>金额单位为元</footer>';
 }
 function yearHtml(){
@@ -1544,6 +1590,8 @@ function yearHtml(){
   const tot=k=>r2(rows.reduce((n,r)=>n+r[k],0)),O=tot("out"),I=tot("inn"),D=tot("d"),P=tot("p"),mx=Math.max(1,...rows.map(r=>r.out));
   const pm={};ms.forEach(m=>monthProj(m).forEach(x=>{const q=pm[x.p.id]||(pm[x.p.id]={p:x.p,amt:0,fam:0});q.amt+=x.amt;q.fam+=x.fam}));
   const pl=Object.keys(pm).map(k=>pm[k]).sort((a,b)=>b.amt-a.amt);
+  const tgs={};pl.forEach(x=>{const k=x.p.tag||"未标签";tgs[k]=(tgs[k]||0)+x.amt});
+  const tgl=Object.keys(tgs).filter(k=>tgs[k]).sort((a,b)=>tgs[b]-tgs[a]);
   const bars=rows.map(r=>'<div class="yb'+(r.m===MON?" cur":"")+'" data-act="setmon" data-m="'+r.m+'"><div class="yv">'+(r.out?wan(r.out):"")+'</div><div class="ybb"><i style="height:'+(r.out/mx*100).toFixed(1)+'%"></i></div><div class="yl">'+(+r.m.slice(5))+'</div></div>').join("");
   const kp=(t,v,c)=>'<div><span>'+t+'</span><b'+(c?' class="'+c+'"':"")+'>'+v+'</b></div>';
   return '<div class="sheet"><div class="dg yrc open">'+head+'<div class="ybody">'+
@@ -1552,6 +1600,7 @@ function yearHtml(){
    '<div class="ykp s2">'+kp("日常支出","¥"+int(D))+kp("项目支出","¥"+int(P))+'</div>'+
    '<div class="ysub">每月支出（点月份切换到该月）</div><div class="ybs">'+bars+'</div>'+
    (pl.length?'<div class="ysub">项目 '+y+' 年付款</div>'+pl.map(x=>'<div class="ypr" data-act="openp" data-pid="'+esc(x.p.id)+'"><span>'+esc(x.p.name)+'</span><b>¥'+int(x.amt)+'</b>'+(x.fam?'<small>家人付 ¥'+int(x.fam)+'</small>':"")+'</div>').join(""):"")+
+   (tgl.length>1||(tgl.length===1&&tgl[0]!=="未标签")?'<div class="ysub">按标签</div>'+tgl.map(k=>'<div class="ypr"><span>'+esc(k)+'</span><b>¥'+int(tgs[k])+'</b></div>').join(""):"")+
    '</div></div></div>';
 }
 function statsParts(){
@@ -1595,6 +1644,7 @@ function npHtml(){
     '<div class="qa-f"><label>名称</label><input id="np-name" class="fld" type="text" placeholder="例如：装修二期、旅行、买车"></div>'+
     '<div class="qa-f"><label>预算</label><input id="np-bud" class="fld num" type="text" inputmode="decimal" placeholder="可不填"></div>'+
     '<div class="seg2 s3" role="group"><button type="button" data-act="npkind" data-k="simple" aria-pressed="'+(NP.kind==="simple")+'">简单</button><button type="button" data-act="npkind" data-k="trip" aria-pressed="'+(NP.kind==="trip")+'">旅行</button><button type="button" data-act="npkind" data-k="full" aria-pressed="'+(NP.kind==="full")+'">装修式</button></div>'+
+    '<div class="tagbar np"><span>标签</span>'+PTAGS.map(t=>'<button type="button" class="tgc tg'+PTAGS.indexOf(t)+'" data-act="nptag" data-t="'+t+'" aria-pressed="'+((NP.tag||(NP.kind==="trip"?"旅行":""))===t)+'">'+t+'</button>').join("")+'</div>'+
     '<div class="sub" style="margin-top:8px">'+(NP.kind==="full"?"有分类、明细、报价合同和付款节点，和装修账本一样。":NP.kind==="trip"?"预设"+TRIP_CATS.join("、")+"，每笔花费选分类，自动按分类汇总。":"一个总预算，加一笔笔付款记录。")+'</div>'+
     '<div class="qa-b"><button type="button" class="mini" data-act="npcancel">取消</button><button type="button" class="mini pri" data-act="npcreate">创建</button></div></div>':"";
 }
@@ -1717,6 +1767,10 @@ function newClick(e){
     case"tgold":olderOpen=!olderOpen;render(false);return true;
     case"tgsub":{const c=a.dataset.c;subOpen.has(c)?subOpen.delete(c):subOpen.add(c);render(false);return true}
     case"tgidle":idleOpen=!idleOpen;render(false);return true;
+    case"tgdone":doneOpen=!doneOpen;render(false);return true;
+    case"tggrp":{const t=a.dataset.t;grpClosed.has(t)?grpClosed.delete(t):grpClosed.add(t);render(false);return true}
+    case"pf":{PF=PF===a.dataset.t?"":a.dataset.t;render(false);return true}
+    case"pdone":{const p=curP();if(!p)return true;p.done=!p.done;scheduleSave();render(false);return true}
     case"tgcat":{const c=a.dataset.cat;catOpen.has(c)?catOpen.delete(c):catOpen.add(c);render(false);return true}
     case"tgyr":yrOpen=!yrOpen;if(yrOpen)YR=MON.slice(0,4);render(false);return true;
     case"yshift":YR=String((+(YR||MON.slice(0,4)))+(+a.dataset.d));render(false);return true;
@@ -1738,6 +1792,8 @@ function newClick(e){
       toast("已删除这笔记录",function(){ROOT.spends.push(gone);scheduleSave();render(false)});return true;
     }
     case"newp":NP=NP?null:{kind:"simple"};render(false);return true;
+    case"nptag":{const n=document.getElementById("np-name"),b=document.getElementById("np-bud");NP.name=n?n.value:"";NP.bud=b?b.value:"";const cur=NP.tag===undefined?(NP.kind==="trip"?"旅行":""):NP.tag;NP.tag=cur===a.dataset.t?"":a.dataset.t;render(false);const n2=document.getElementById("np-name"),b2=document.getElementById("np-bud");if(n2)n2.value=NP.name;if(b2)b2.value=NP.bud;return true}
+    case"ptag":{const p=curP();if(!p)return true;p.tag=p.tag===a.dataset.t?"":a.dataset.t;scheduleSave();render(false);return true}
     case"npcancel":NP=null;render(false);return true;
     case"npkind":{const n=document.getElementById("np-name"),b=document.getElementById("np-bud");NP.name=n?n.value:"";NP.bud=b?b.value:"";NP.kind=a.dataset.k;render(false);
       const n2=document.getElementById("np-name"),b2=document.getElementById("np-bud");if(n2)n2.value=NP.name||"";if(b2)b2.value=NP.bud||"";return true}
@@ -1745,7 +1801,7 @@ function newClick(e){
       const name=(document.getElementById("np-name").value||"").trim()||(NP.kind==="trip"?"旅行":""),bud=pnum(document.getElementById("np-bud").value);
       if(!name){toast("请先给项目起个名字");return true}
       const isF=NP.kind==="full",p={id:uid("j"),name:name,kind:isF?"full":"simple",data:isF?blankFull(bud):(NP.kind==="trip"?{total:bud,pays:[],cats:TRIP_CATS.slice(),tpl:"trip"}:{total:bud,pays:[]})};
-      ROOT.projects.push(p);NP=null;scheduleSave();setRoute({m:"p",pid:p.id,sub:p.kind==="full"?"ledger":"home"});return true;
+      p.tag=NP.tag===undefined?(NP.kind==="trip"?"旅行":""):NP.tag;ROOT.projects.push(p);NP=null;scheduleSave();setRoute({m:"p",pid:p.id,sub:p.kind==="full"?"ledger":"home"});return true;
     }
     case"spadd":{const p=curP();if(!p)return true;const np={id:uid("p"),date:today(),amt:0,note:""};p.data.pays.unshift(np);scheduleSave();render(false);
       const r=document.querySelector('.spr[data-pid="'+np.id+'"] .sp-amt');if(r)r.focus();return true}
@@ -1952,6 +2008,24 @@ setRoot(newRoot([{id:"reno",name:"筑造一个家",kind:"full",data:mergeDesign(
 loadLocal();
 applyHash();
 render(false);
+function quickFromUrl(){
+  let q;try{q=new URLSearchParams(location.search)}catch(e){return}
+  if(!q.has("amt"))return;
+  const g=k=>(q.get(k)||"").trim();
+  const type=g("type")==="in"?"in":"out";
+  openQA();
+  QA.type=type;
+  QA.amt=String(g("amt")).replace(/[^0-9.\-]/g,"");
+  QA.note=g("note").slice(0,60);
+  const c=g("cat");if(c){if(ROOT.cats[type].includes(c))QA.cat=c;else QA.cn=c}
+  const sb=g("sub");if(sb&&(SUBS[QA.cat]||[]).includes(sb))QA.sub=sb;
+  const w=g("who");if(WHO.includes(w))QA.who=w;
+  const d=g("date");if(/^\d{4}-\d{2}-\d{2}$/.test(d))QA.date=d;
+  try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
+  if(g("save")==="1"){drawQA(false);saveQA();return}
+  drawQA(true);
+}
+quickFromUrl();
 initDb();
 initAssets().then(function(){if(ASSETS||DL)render(false)});
 document.getElementById("fimp").addEventListener("change",function(e){
@@ -1977,6 +2051,7 @@ document.getElementById("fimp").addEventListener("change",function(e){
 });
 document.getElementById("fup").addEventListener("change",function(e){doUpload([].slice.call(e.target.files||[]))});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeViewer();closeQA()}});
+document.addEventListener("input",function(e){if(e.target&&e.target.id==="pjq"){PQ=e.target.value.trim();const el=document.getElementById("pjlist");if(el)el.innerHTML=pjListHtml(monthProj(MON))}});
 </script>
 </body>
 </html>
